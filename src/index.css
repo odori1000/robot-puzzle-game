@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-500: #8b5cf6; /* 귀여운 보라색 테마로 시작! */
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  @apply bg-slate-50 text-slate-900;
+}
+
+/* 타일 이동 애니메이션용 스타일 */
+.tile-transition {
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
