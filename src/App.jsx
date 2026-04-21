@@ -3,6 +3,7 @@ import ImageUploader from './components/ImageUploader';
 import PuzzleBoard from './components/PuzzleBoard';
 import PuzzleConfig from './components/PuzzleConfig';
 import GameStats from './components/GameStats';
+import HighScores from './components/HighScores';
 import { PartyPopper } from 'lucide-react';
 
 function App() {
@@ -14,6 +15,15 @@ function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSolved, setIsSolved] = useState(false);
   const [showHints, setShowHints] = useState(false);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [highScores, setHighScores] = useState(() => {
+    const saved = localStorage.getItem('robotPuzzleScores');
+    return saved ? JSON.parse(saved) : { 3: [], 4: [], 5: [] };
+  });
+
+  useEffect(() => {
+    localStorage.setItem('robotPuzzleScores', JSON.stringify(highScores));
+  }, [highScores]);
 
   // Initialize or shuffle puzzle
   const initPuzzle = useCallback((currentSize) => {
@@ -45,6 +55,18 @@ function App() {
     setTime(0);
     setIsPlaying(true);
     setIsSolved(false);
+    setHintUsed(false);
+    setShowHints(false);
+  }, []);
+
+  const updateHighScores = useCallback((currentSize, currentTime, currentMoves) => {
+    setHighScores(prev => {
+      const currentList = prev[currentSize] || [];
+      const newList = [...currentList, { time: currentTime, moves: currentMoves, date: new Date().toLocaleDateString() }]
+        .sort((a, b) => a.time - b.time || a.moves - b.moves)
+        .slice(0, 3);
+      return { ...prev, [currentSize]: newList };
+    });
   }, []);
 
   const handleImageUpload = (url) => {
@@ -85,6 +107,9 @@ function App() {
       if (solved) {
         setIsSolved(true);
         setIsPlaying(false);
+        if (!hintUsed) {
+          updateHighScores(size, time, moves);
+        }
       }
     }
   };
@@ -106,6 +131,7 @@ function App() {
         </header>
 
         <main className="space-y-6">
+          <HighScores scores={highScores[size]} size={size} />
           {!imageUrl ? (
             <div className="space-y-8 animate-in fade-in flex flex-col items-center duration-500">
               <div className="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 inline-block">
@@ -119,9 +145,15 @@ function App() {
                 <PuzzleConfig size={size} setSize={handleSizeChange} onReset={handleReset} />
                 <button 
                   onClick={handleReset}
-                  className="px-6 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition-colors focus:ring-2 ring-slate-400 outline-none"
+                  className="px-6 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold transition-colors focus:ring-2 ring-slate-400 outline-none flex-1 sm:flex-none"
                 >
                   다시 섞기
+                </button>
+                <button 
+                  onClick={() => setImageUrl(null)}
+                  className="px-6 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl font-semibold transition-colors focus:ring-2 ring-brand-400 outline-none flex-1 sm:flex-none"
+                >
+                  첫 화면으로
                 </button>
               </div>
 
@@ -146,7 +178,10 @@ function App() {
 
               <div className="flex justify-center">
                 <button
-                  onClick={() => setShowHints(!showHints)}
+                  onClick={() => {
+                    setShowHints(!showHints);
+                    if (!showHints) setHintUsed(true);
+                  }}
                   className={`px-6 py-2 rounded-xl font-semibold transition-all shadow-sm flex items-center gap-2 ${
                     showHints 
                     ? 'bg-amber-100 text-amber-700 border border-amber-200' 
@@ -157,6 +192,12 @@ function App() {
                   {showHints ? "숫자 힌트 끄기" : "숫자 힌트 보기"}
                 </button>
               </div>
+              
+              {hintUsed && !isSolved && (
+                <p className="text-center text-xs text-slate-400 italic">
+                  * 힌트를 사용하면 최고 기록에 등록되지 않습니다.
+                </p>
+              )}
 
               {isSolved && (
                 <div className="bg-brand-50 border border-brand-200 text-brand-800 p-6 rounded-2xl text-center space-y-2 animate-in fade-in zoom-in-105 duration-500 shadow-md">

@@ -12,7 +12,7 @@ export default function PuzzleConfig({ size, setSize, onReset }) {
         {[3, 4, 5].map((s) => (
           <button
             key={s}
-            onClick={() => { setSize(s); onReset(); }}
+            onClick={() => setSize(s)}
             className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
               size === s 
               ? 'bg-brand-500 text-white shadow-sm' 

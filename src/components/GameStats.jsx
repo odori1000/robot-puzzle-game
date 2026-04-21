@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { Timer, Move, Image as ImageIcon } from 'lucide-react';
 
 export default function GameStats({ moves, time, setTime, isPlaying, imageUrl }) {
+  const [showOriginal, setShowOriginal] = React.useState(false);
+
   useEffect(() => {
     let timerId;
     if (isPlaying) {
@@ -34,15 +36,28 @@ export default function GameStats({ moves, time, setTime, isPlaying, imageUrl })
       </div>
       
       {imageUrl && (
-        <div className="relative group">
-          <button className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors text-sm font-medium">
+        <div className="relative">
+          <button 
+            onBlur={() => setShowOriginal(false)}
+            onClick={() => setShowOriginal(!showOriginal)}
+            className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors text-sm font-medium focus:ring-2 ring-slate-300 outline-none"
+          >
             <ImageIcon className="w-4 h-4" />
-            원본 보기 (Hover)
+            원본 보기 {showOriginal ? '닫기' : ''}
           </button>
           
-          <div className="absolute top-1/2 -translate-y-1/2 right-full mr-4 sm:top-10 sm:-translate-y-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-300 z-50 shadow-xl rounded-xl border border-slate-200 overflow-hidden bg-white">
-            <img src={imageUrl} alt="Original" className="w-[300px] max-w-[80vw] h-auto object-cover" />
-          </div>
+          {showOriginal && (
+            <div className="absolute bottom-full mb-4 left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 z-50 animate-in fade-in zoom-in-95 duration-200">
+              <div className="bg-white p-2 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden ring-4 ring-black/5">
+                <img 
+                  src={imageUrl} 
+                  alt="Original" 
+                  className="w-[280px] max-w-[85vw] h-auto object-contain rounded-lg"
+                />
+              </div>
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-r border-b border-slate-200 rotate-45 hidden sm:block"></div>
+            </div>
+          )}
         </div>
       )}
     </div>
